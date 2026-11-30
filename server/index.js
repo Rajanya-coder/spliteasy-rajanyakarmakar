@@ -1,4 +1,5 @@
 import express from 'express';
+import { rateLimit } from 'express-rate-limit';
 import mongoose from 'mongoose';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +10,13 @@ const port = process.env.PORT || 3000;
 const directory = path.dirname(fileURLToPath(import.meta.url));
 
 app.use(express.json({ limit: '10kb' }));
+app.use(rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 300,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Too many requests. Please try again later.' }
+}));
 
 const memberSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true, maxlength: 40 },
